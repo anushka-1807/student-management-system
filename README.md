@@ -8,15 +8,16 @@
 [![Spring Security](https://img.shields.io/badge/Spring_Security-6-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![OpenAPI](https://img.shields.io/badge/Swagger_UI-OpenAPI_3-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://swagger.io/)
-[![Tests](https://img.shields.io/badge/Tests-21_Passing_(H2)-10b981?style=for-the-badge&logo=junit5&logoColor=white)](#-testing)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#-deploy-on-render--filessio)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Online-10b981?style=for-the-badge&logo=render&logoColor=white)](https://student-management-system-e4xl.onrender.com/)
+[![Tests](https://img.shields.io/badge/Tests-22_Passing_(H2)-10b981?style=for-the-badge&logo=junit5&logoColor=white)](#-testing)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](studentmanagement/Dockerfile)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 <br/>
 
 **A full-stack academic administration platform built with Spring Boot 3, Spring Security 6 (RBAC), MySQL, Thymeleaf, REST APIs with OpenAPI/Swagger UI, and an automated H2 test suite.**
 
-[Features](#-feature-highlights) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [Demo Credentials](#-default-credentials) • [REST API](#-rest-api--swagger-ui) • [Testing](#-testing) • [Deployment](#-deploy-on-render--filessio)
+[Features](#-feature-highlights) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [Demo Credentials](#-default-credentials) • [REST API](#-rest-api--swagger-ui) • [Testing](#-testing)
 
 </div>
 
@@ -24,7 +25,7 @@
 
 ## 🌟 Overview
 
-The **Student Management System** streamlines student registration, course catalog management, multi-course enrollment, tuition fee calculation, and role-secured self-service portals. It exposes **both** a modern server-rendered Thymeleaf web application (dark sidebar + indigo/violet design system) **and** a documented `/api/v1` REST API secured with stateless HTTP Basic authentication.
+The **Student Management System** streamlines student registration, course catalog management, multi-course enrollment, tuition fee calculation, and role-secured self-service portals. It exposes **both** a modern server-rendered Thymeleaf web application (Arctic Slate & Frost glassmorphism design system) **and** a documented `/api/v1` REST API secured with stateless HTTP Basic authentication.
 
 ---
 
@@ -209,35 +210,15 @@ cd studentmanagement
 ./mvnw test
 ```
 
-**21 tests passing:**
+**22 tests passing:**
 - `StudentServiceImplTest` — `404` handling, status toggle, keyword/status filter normalization
 - `EnrollmentServiceImplTest` — duplicate `courseIds` deduplication, unenroll `404` & remaining-count behavior, total fee calculation
-- `SecurityAndControllerTest` — `/` routing, role-based login redirects, RBAC `403` isolation, `404` pages, CSRF + validation errors
+- `SecurityAndControllerTest` — `/` routing, role-based login redirects, RBAC `403` isolation, `404` pages, CSRF + validation errors, student profile update
 - `RestApiAndSwaggerTest` — `/v3/api-docs`, `/swagger-ui.html`, `401` JSON, `STUDENT` RBAC on `/api/v1/**`, full student + enrollment API lifecycle (`201`, `409`, `400`, `404`, `200`, `204`)
 - `StudentmanagementApplicationTests` — Spring context bootstrap on H2
 
 ---
 
-## ☁️ Deploy on Render + Filess.io
-
-A multi-stage Java 21 `Dockerfile` (sized for Render's 512 MB free tier with `-XX:MaxRAMPercentage=70.0`) is included under `studentmanagement/`.
-
-1. Create a MySQL database on [Filess.io](https://filess.io/) and copy host, port, database name, username, and password.
-2. On **Render → New → Web Service**, connect this repo with:
-   - **Root Directory:** `studentmanagement`
-   - **Runtime:** `Docker`
-   - **Instance Type:** `Free`
-   - **Health Check Path:** `/login`
-3. Set these Environment Variables:
-   - `SPRING_DATASOURCE_URL` = `jdbc:mysql://<host>:<port>/<db_name>?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false`
-   - `SPRING_DATASOURCE_USERNAME` = `<username>`
-   - `SPRING_DATASOURCE_PASSWORD` = `<password>`
-   - `THYMELEAF_CACHE` = `true`
-   - `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` = `<strong_credentials>`
-   - `APP_STUDENT_USERNAME` / `APP_STUDENT_PASSWORD` = `<demo_student_credentials>`
-
----
-
 ## 📄 Attribution & License
 
-Originally created by **Anushka Singh** under the [MIT License](LICENSE) — enhanced with RBAC, Student Portal, search/filtering/unenroll workflows, `/api/v1` REST API + Swagger UI, automated H2 tests, and Docker/Render deployment support.
+Originally created by **Anushka Singh** under the [MIT License](LICENSE) — enhanced with RBAC, Student Portal (with self-service profile editing), search/filtering/unenroll workflows, `/api/v1` REST API + Swagger UI, automated H2 tests, and the Arctic Slate & Frost glassmorphism UI.
