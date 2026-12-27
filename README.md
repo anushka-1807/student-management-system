@@ -114,7 +114,7 @@ Configuration is externalized via environment variables in `src/main/resources/a
 | `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC` | JDBC URL |
 | `SPRING_DATASOURCE_USERNAME` | `root` | DB username |
 | `SPRING_DATASOURCE_PASSWORD` | *(empty)* | DB password |
-| `DB_POOL_SIZE` | `5` | HikariCP max pool size |
+| `DB_POOL_SIZE` | `3` | HikariCP max pool size |
 | `THYMELEAF_CACHE` | `false` | Enable template caching (`true` in prod) |
 | `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | `Admin` / `admin@123` | Seeded admin login |
 | `APP_STUDENT_USERNAME` / `APP_STUDENT_PASSWORD` | `student` / `student@123` | Seeded demo student login |
