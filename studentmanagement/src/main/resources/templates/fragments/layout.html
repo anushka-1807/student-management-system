@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,36 +18,61 @@
         <div class="brand-icon">
             <i class="bi bi-mortarboard-fill text-white"></i>
         </div>
-        <span>SMS Admin</span>
+        <span sec:authorize="hasRole('ADMIN')">SMS Admin</span>
+        <span sec:authorize="hasRole('STUDENT')">Student Portal</span>
     </div>
 
     <!-- Nav links -->
     <div class="list-group list-group-flush">
 
-        <a th:href="@{/dashboard}" class="sidebar-link">
-            <i class="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
-        </a>
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/dashboard}" class="sidebar-link">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
 
-        <a th:href="@{/students/list}" class="sidebar-link">
-            <i class="bi bi-people"></i>
-            <span>Students</span>
-        </a>
+            <a th:href="@{/students/list}" class="sidebar-link">
+                <i class="bi bi-people"></i>
+                <span>Students</span>
+            </a>
 
-        <a th:href="@{/course/list}" class="sidebar-link">
-            <i class="bi bi-journal-bookmark"></i>
-            <span>Courses</span>
-        </a>
+            <a th:href="@{/course/list}" class="sidebar-link">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Courses</span>
+            </a>
 
-        <a th:href="@{/enrollments/enrollmentList}" class="sidebar-link">
-            <i class="bi bi-person-check"></i>
-            <span>Enrolled Students</span>
-        </a>
+            <a th:href="@{/enrollments/enrollmentList}" class="sidebar-link">
+                <i class="bi bi-person-check"></i>
+                <span>Enrolled Students</span>
+            </a>
 
-        <a th:href="@{/enrollments/showEnroll}" class="sidebar-link">
-            <i class="bi bi-plus-circle"></i>
-            <span>Enroll to Course</span>
-        </a>
+            <a th:href="@{/enrollments/showEnroll}" class="sidebar-link">
+                <i class="bi bi-plus-circle"></i>
+                <span>Enroll to Course</span>
+            </a>
+
+            <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener" class="sidebar-link">
+                <i class="bi bi-braces"></i>
+                <span>API Docs (Swagger)</span>
+            </a>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('STUDENT')">
+            <a th:href="@{/student/dashboard}" class="sidebar-link">
+                <i class="bi bi-speedometer2"></i>
+                <span>My Dashboard</span>
+            </a>
+
+            <a th:href="@{/student/courses}" class="sidebar-link">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Course Catalog</span>
+            </a>
+
+            <a th:href="@{/student/profile}" class="sidebar-link">
+                <i class="bi bi-person-badge"></i>
+                <span>My Profile</span>
+            </a>
+        </th:block>
 
         <!-- Spacer pushes logout to bottom -->
         <div style="flex:1"></div>
@@ -75,10 +100,12 @@
 
         <!-- Right: user chip -->
         <div class="topbar-user">
-            <div class="topbar-avatar">A</div>
+            <div class="topbar-avatar"
+                 th:text="${#authentication != null and #authentication.name != null ? #strings.toUpperCase(#strings.substring(#authentication.name,0,1)) : 'U'}">U</div>
             <div>
-                <div class="topbar-label">Admin</div>
-                <div class="topbar-sublabel">Administrator</div>
+                <div class="topbar-label" sec:authentication="name">User</div>
+                <div class="topbar-sublabel" sec:authorize="hasRole('ADMIN')">Administrator</div>
+                <div class="topbar-sublabel" sec:authorize="hasRole('STUDENT')">Student</div>
             </div>
         </div>
 
@@ -113,13 +140,18 @@
             }
 
             // Highlight active sidebar link
-            const links = document.querySelectorAll('.sidebar-link');
+            const links = document.querySelectorAll('a.sidebar-link');
             const path  = window.location.pathname;
             links.forEach(link => {
-                const href = link.getAttribute('href') || link.getAttribute('th:href') || '';
-                if (href && path.startsWith(href) && href !== '/') {
+                const href = link.getAttribute('href') || '';
+                if (!href || href === '/') return;
+                if (path === href) {
                     link.classList.add('active');
-                } else if (href === '/dashboard' && path === '/dashboard') {
+                } else if (href === '/students/list' && path.startsWith('/students')) {
+                    link.classList.add('active');
+                } else if (href === '/course/list' && path.startsWith('/course')) {
+                    link.classList.add('active');
+                } else if (href === '/enrollments/enrollmentList' && path.startsWith('/enrollments/getStudentEnrollmentDetails')) {
                     link.classList.add('active');
                 }
             });

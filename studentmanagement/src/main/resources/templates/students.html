@@ -31,12 +31,29 @@
 
             <!-- Table card -->
             <div class="card">
-                <div class="card-header">
-                    <i class="bi bi-people"></i> Student List
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><i class="bi bi-people"></i> Student List</span>
+                    <form th:action="@{/students/list}" method="get" class="d-flex align-items-center flex-wrap gap-2">
+                        <input type="search" name="keyword" th:value="${keyword}"
+                               class="form-control form-control-sm" style="width:220px;"
+                               placeholder="Search name or email...">
+                        <select name="status" class="form-select form-select-sm" style="width:130px;">
+                            <option value="active" th:selected="${status == 'active'}">Active</option>
+                            <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+                            <option value="all" th:selected="${status == 'all'}">All Status</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                        <a th:if="${(keyword != null and !keyword.isBlank()) or status != 'active'}"
+                           th:href="@{/students/list}" class="btn btn-sm btn-outline-secondary">
+                            Clear
+                        </a>
+                    </form>
                 </div>
                 <div class="card-body p-0">
                     <div class="text-muted p-4" th:if="${students.content.isEmpty()}">
-                        <i class="bi bi-inbox me-2"></i>No students found. Add your first student!
+                        <i class="bi bi-inbox me-2"></i>No students match your current filter.
                     </div>
                     <div class="table-responsive" th:if="${!students.content.isEmpty()}">
                         <table class="table table-hover align-middle mb-0">
@@ -55,7 +72,7 @@
                                     <td data-label="ID" th:text="${student.id}"></td>
                                     <td data-label="Student">
                                         <div class="d-flex align-items-center gap-2">
-                                            <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0;"
+                                            <div class="avatar-circle" style="width:34px;height:34px;font-size:.75rem;"
                                                  th:text="${#strings.substring(student.firstName,0,1)}">A</div>
                                             <div>
                                                 <div style="font-weight:600;font-size:.875rem;" th:text="|${student.firstName} ${student.lastName}|"></div>
@@ -78,6 +95,15 @@
                                                class="btn btn-sm btn-warning" title="Edit">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
+                                            <form th:action="@{/students/{id}/toggle-status(id=${student.id})}" method="post" class="d-inline">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                <button type="submit"
+                                                        class="btn btn-sm"
+                                                        th:classappend="${student.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                                        th:title="${student.active} ? 'Deactivate' : 'Reactivate'">
+                                                    <i class="bi" th:classappend="${student.active} ? 'bi-person-slash' : 'bi-person-check'"></i>
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -86,11 +112,11 @@
                     </div>
 
                     <!-- Pagination -->
-                    <div class="px-4 py-3 border-top" th:if="${!students.content.isEmpty()}">
+                    <div class="px-4 py-3 border-top" th:if="${students.totalPages > 1}">
                         <nav aria-label="Student pagination">
                             <ul class="pagination justify-content-end mb-0">
                                 <li class="page-item" th:classappend="${students.first} ? 'disabled'">
-                                    <a class="page-link" th:href="@{'/students/list'(page=${students.first ? 0 : students.number -1}, size=${students.size})}">
+                                    <a class="page-link" th:href="@{'/students/list'(page=${students.first ? 0 : students.number -1}, size=${students.size}, keyword=${keyword}, status=${status})}">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
                                 </li>
@@ -98,11 +124,11 @@
                                     th:each="pageNum : ${#numbers.sequence(0, students.totalPages-1)}"
                                     th:classappend="${pageNum} == ${students.number} ? 'active' : ''">
                                     <a class="page-link"
-                                       th:href="@{'/students/list'(page=${pageNum}, size=${students.size})}"
+                                       th:href="@{'/students/list'(page=${pageNum}, size=${students.size}, keyword=${keyword}, status=${status})}"
                                        th:text="${pageNum + 1}"></a>
                                 </li>
                                 <li class="page-item" th:classappend="${students.last} ? 'disabled'">
-                                    <a class="page-link" th:href="@{'/students/list'(page=${students.last ? students.number : students.number + 1}, size=${students.size})}">
+                                    <a class="page-link" th:href="@{'/students/list'(page=${students.last ? students.number : students.number + 1}, size=${students.size}, keyword=${keyword}, status=${status})}">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
                                 </li>

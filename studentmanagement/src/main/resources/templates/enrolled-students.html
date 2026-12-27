@@ -31,12 +31,24 @@
 
             <!-- Table Card -->
             <div class="card">
-                <div class="card-header">
-                    <i class="bi bi-person-check-fill"></i> Enrolled Students List
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><i class="bi bi-person-check-fill"></i> Enrolled Students List</span>
+                    <form th:action="@{/enrollments/enrollmentList}" method="get" class="d-flex align-items-center flex-wrap gap-2">
+                        <input type="search" name="keyword" th:value="${keyword}"
+                               class="form-control form-control-sm" style="width:230px;"
+                               placeholder="Search student or email...">
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        <a th:if="${keyword != null and !keyword.isBlank()}"
+                           th:href="@{/enrollments/enrollmentList}" class="btn btn-sm btn-outline-secondary">
+                            Clear
+                        </a>
+                    </form>
                 </div>
                 <div class="card-body p-0">
                     <div class="text-muted p-4" th:if="${students.content.isEmpty()}">
-                        <i class="bi bi-inbox me-2"></i>No enrolled students found. Enroll a student to get started!
+                        <i class="bi bi-inbox me-2"></i>No enrolled students match your search.
                     </div>
 
                     <div class="table-responsive" th:if="${!students.content.isEmpty()}">
@@ -56,14 +68,14 @@
                                     <td data-label="ID" th:text="${student.studentId}"></td>
                                     <td data-label="Student">
                                         <div class="d-flex align-items-center gap-2">
-                                            <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0;"
+                                            <div class="avatar-circle" style="width:34px;height:34px;font-size:.75rem;"
                                                  th:text="${#strings.substring(student.studentName,0,1)}">S</div>
                                             <div class="fw-semibold" th:text="${student.studentName}"></div>
                                         </div>
                                     </td>
                                     <td data-label="Email" th:text="${student.email}"></td>
                                     <td data-label="Courses Enrolled">
-                                        <span class="badge" style="background:rgba(99,102,241,.12);color:var(--primary);font-size:.8rem;padding:4px 10px;border-radius:6px;font-weight:600;">
+                                        <span class="badge badge-soft-primary" style="font-size:.8rem;padding:4px 10px;border-radius:6px;font-weight:600;">
                                             <i class="bi bi-journal-text me-1"></i>
                                             <span th:text="${student.courseCount}">0</span> Courses
                                         </span>
@@ -86,16 +98,16 @@
                         <nav aria-label="Enrollment pagination">
                             <ul class="pagination justify-content-end mb-0">
                                 <li class="page-item" th:classappend="${students.first} ? 'disabled'">
-                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.first ? 0 : students.number - 1}, size=${students.size})}">
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.first ? 0 : students.number - 1}, size=${students.size}, keyword=${keyword})}">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
                                 </li>
                                 <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, students.totalPages-1)}"
                                     th:classappend="${pageNum} == ${students.number} ? 'active' : ''">
-                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${pageNum}, size=${students.size})}" th:text="${pageNum + 1}"></a>
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${pageNum}, size=${students.size}, keyword=${keyword})}" th:text="${pageNum + 1}"></a>
                                 </li>
                                 <li class="page-item" th:classappend="${students.last} ? 'disabled'">
-                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.last ? students.number : students.number + 1}, size=${students.size})}">
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.last ? students.number : students.number + 1}, size=${students.size}, keyword=${keyword})}">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
                                 </li>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+<div class="d-flex" id="wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div id="page-content-wrapper">
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <div class="container-fluid px-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="mb-0" th:text="|Welcome, ${student.firstName}!|">Welcome!</h2>
+                    <p class="text-muted mb-0" style="font-size:.85rem;margin-top:2px;">Your enrolled courses and tuition summary</p>
+                </div>
+                <a th:href="@{/student/courses}" class="btn btn-primary">
+                    <i class="bi bi-journal-bookmark"></i> Browse Catalog
+                </a>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card stat-card stat-indigo h-100">
+                        <i class="bi bi-journal-check stat-icon"></i>
+                        <div class="stat-label">Enrolled Courses</div>
+                        <div class="stat-value" th:text="${courseCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card stat-card stat-emerald h-100">
+                        <i class="bi bi-cash-stack stat-icon"></i>
+                        <div class="stat-label">Total Tuition</div>
+                        <div class="stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalFee, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-4">
+                    <div class="card stat-card stat-violet h-100">
+                        <i class="bi bi-person-badge stat-icon"></i>
+                        <div class="stat-label">Account Status</div>
+                        <div class="stat-value" style="font-size:1.15rem;margin-top:4px;"
+                             th:text="${student.active} ? 'Active' : 'Inactive'">Active</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-journal-text"></i> My Enrolled Courses
+                </div>
+                <div class="card-body p-0">
+                    <div class="text-muted p-4" th:if="${enrolledCourses.isEmpty()}">
+                        <i class="bi bi-inbox me-2"></i>You are not enrolled in any courses yet.
+                    </div>
+                    <div class="table-responsive" th:if="${!enrolledCourses.isEmpty()}">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Code</th>
+                                    <th>Duration</th>
+                                    <th class="text-end">Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="course : ${enrolledCourses}">
+                                    <td data-label="Course">
+                                        <div class="fw-semibold" th:text="${course.courseName}"></div>
+                                        <div class="text-muted small" th:text="${course.description}"></div>
+                                    </td>
+                                    <td data-label="Code">
+                                        <code th:text="${course.courseCode}"></code>
+                                    </td>
+                                    <td data-label="Duration" th:text="${course.duration}"></td>
+                                    <td data-label="Fee" class="text-end fw-bold"
+                                        th:text="'₹' + ${#numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="fw-bold text-end">Total Tuition:</td>
+                                    <td class="text-end fw-bold text-primary"
+                                        th:text="'₹' + ${#numbers.formatDecimal(totalFee, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

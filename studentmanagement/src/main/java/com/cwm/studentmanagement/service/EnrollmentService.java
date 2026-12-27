@@ -15,8 +15,10 @@ import com.cwm.studentmanagement.dto.EnrollmentSummaryDTO;
 public interface EnrollmentService {
 	
 	void enrollStudentToCourses(EnrollmentDTO enrollmentDTO);
+
+	boolean unenrollStudentFromCourse(Long studentId, Long courseId);
 	
-	Page<EnrollmentSummaryDTO> getEnrolledStudents(int page, int size);
+	Page<EnrollmentSummaryDTO> getEnrolledStudents(int page, int size, String keyword);
 	
 	EnrollmentSummaryDTO findEnrolledStudentCourseDetails(Long studentId);
 	

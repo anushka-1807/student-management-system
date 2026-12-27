@@ -1,21 +1,22 @@
 <div align="center">
 
 # 🎓 Student Management System
-### *Enterprise Student & Course Lifecycle Management Platform*
+### *Full-Stack Student, Course & Enrollment Management Platform with RBAC, REST API & Swagger UI*
 
-[![Build](https://img.shields.io/badge/Build-Passing-10b981?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/anushka-singh/student-management-system)
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.5-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Spring Security](https://img.shields.io/badge/Spring_Security-6.0-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
+[![Spring Security](https://img.shields.io/badge/Spring_Security-6-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
+[![OpenAPI](https://img.shields.io/badge/Swagger_UI-OpenAPI_3-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://swagger.io/)
+[![Tests](https://img.shields.io/badge/Tests-21_Passing_(H2)-10b981?style=for-the-badge&logo=junit5&logoColor=white)](#-testing)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#-deploy-on-render--filessio)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 <br/>
 
-**A full-stack, enterprise-grade academic administration suite built with Spring Boot 3, Spring Security 6, MySQL, and a modern, high-aesthetic UI design system.**
+**A full-stack academic administration platform built with Spring Boot 3, Spring Security 6 (RBAC), MySQL, Thymeleaf, REST APIs with OpenAPI/Swagger UI, and an automated H2 test suite.**
 
-[Explore Features](#-feature-highlights) • [Design System](#-modern-design-system) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [Default Credentials](#-default-credentials) • [Author](#-author)
+[Features](#-feature-highlights) • [Architecture](#-system-architecture) • [Quick Start](#-quick-start) • [Demo Credentials](#-default-credentials) • [REST API](#-rest-api--swagger-ui) • [Testing](#-testing) • [Deployment](#-deploy-on-render--filessio)
 
 </div>
 
@@ -23,247 +24,220 @@
 
 ## 🌟 Overview
 
-The **Student Management System** is an end-to-end web platform engineered to modernize academic workflows. Designed with a clean layered architecture, the platform streamlines student registration, course catalog administration, batch enrollment, real-time fee calculation, and role-secured management dashboards.
-
-The application features a bespoke **Dark Sidebar & Indigo/Violet Gradient Design System** that departs from generic bootstrap templates to deliver a state-of-the-art, glassmorphism-enhanced SaaS user experience.
-
----
-
-## 🎨 Modern Design System
-
-The front-end is crafted with a dedicated custom design system (`style.css`), featuring tailored typography, harmonious color harmony, fluid responsive layouts, and rich micro-interactions.
-
-### 🎭 Color Harmony & Tokens
-
-| Token | Hex / Value | Usage | Preview |
-|---|---|---|:---:|
-| `--primary` | `#6366f1` | Indigo brand identity, primary CTA buttons | ![#6366f1](https://via.placeholder.com/15/6366f1/000000?text=+) |
-| `--primary-dark` | `#4f46e5` | Button active states, gradient stops | ![#4f46e5](https://via.placeholder.com/15/4f46e5/000000?text=+) |
-| `--accent` | `#8b5cf6` | Violet accent gradients, stat highlights | ![#8b5cf6](https://via.placeholder.com/15/8b5cf6/000000?text=+) |
-| `--sidebar-bg` | `#0f172a` | Deep slate contrast sidebar | ![#0f172a](https://via.placeholder.com/15/0f172a/000000?text=+) |
-| `--surface` | `#ffffff` | Clean elevated card surfaces | ![#ffffff](https://via.placeholder.com/15/ffffff/000000?text=+) |
-| `--surface-2` | `#f8fafc` | Subtle background canvas | ![#f8fafc](https://via.placeholder.com/15/f8fafc/000000?text=+) |
-| `--success` | `#10b981` | Active badges, confirmation alerts | ![#10b981](https://via.placeholder.com/15/10b981/000000?text=+) |
-| `--warning` | `#f59e0b` | Course editing actions, warning pills | ![#f59e0b](https://via.placeholder.com/15/f59e0b/000000?text=+) |
-| `--danger` | `#ef4444` | Form validation feedback, error banners | ![#ef4444](https://via.placeholder.com/15/ef4444/000000?text=+) |
-
-### 💎 Visual Highlights
-
-- **Glassmorphic Authentication**: Frosted acrylic backdrop blur (`backdrop-filter: blur(24px)`) on animated ambient gradient backgrounds.
-- **Micro-Animations**: Hover elevations (`translateY(-2px)`), card entrance animations, and interactive checkbox reactions.
-- **Dynamic Avatar Generation**: Auto-generated initials avatars with color-matched linear gradients.
-- **Adaptive Mobile Layout**: Seamless sidebar collapse into a slide-over mobile drawer and responsive stacked card tables for touchscreens.
-- **Status Pills**: Sleek, pill-shaped indicators for active/inactive status across courses and students.
+The **Student Management System** streamlines student registration, course catalog management, multi-course enrollment, tuition fee calculation, and role-secured self-service portals. It exposes **both** a modern server-rendered Thymeleaf web application (dark sidebar + indigo/violet design system) **and** a documented `/api/v1` REST API secured with stateless HTTP Basic authentication.
 
 ---
 
 ## ⚡ Feature Highlights
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       STUDENT MANAGEMENT SYSTEM                             │
-├──────────────────┬──────────────────┬──────────────────┬────────────────────┤
-│  📊 Analytics    │  👨‍🎓 Students     │  📚 Courses      │  📝 Enrollments    │
-│  Dashboard       │  Management      │  Catalog         │  & Billing         │
-│                  │                  │                  │                    │
-│  • Total Student │  • Full CRUD     │  • Code Badges   │  • Multi-Select    │
-│  • Course Metrics│  • Unique Email  │  • Active Toggle │  • Live Calculator │
-│  • Top Course    │  • Profile Views │  • Fee Structure │  • Student Summary │
-│  • Recent Ledger │  • Pagination    │  • Descriptions  │  • Tuition Ledger  │
-└──────────────────┴──────────────────┴──────────────────┴────────────────────┘
-```
+### 1. 🔐 Role-Based Access Control (RBAC) & Student Portal
+- Separate security chains in Spring Security 6:
+  - **Web UI (`@Order(2)`):** Form login, session management, CSRF protection, role-based post-login redirects, and custom `403` / `404` / `500` pages.
+  - **REST API (`@Order(1)`):** Stateless HTTP Basic authentication with structured JSON `401` / `403` error bodies.
+- **`ADMIN` Portal:** Full access to analytics dashboard, students, courses, enrollments, and Swagger UI.
+- **`STUDENT` Portal:** Dedicated read-only self-service views (`/student/dashboard`, `/student/courses`, `/student/profile`) showing the student's own enrolled courses, total tuition, and enrollment status against the course catalog.
 
-### 1. 📊 Executive Analytics Dashboard
-- Live count of registered students and total course offerings.
-- Dynamic identification of the **Top Performing Course** by enrollment density.
-- Recent enrollments ledger with direct drill-down links to student enrollment profiles.
+### 2. 📊 Analytics Dashboard
+- Live counts of **active** students and **active** courses (consistent with list views).
+- **Top Performing Course** computed efficiently via JPQL `GROUP BY` (no in-memory `findAll()`).
+- **Recently Enrolled Students** sorted by actual `Enrollment.enrolledDate DESC` using two-step ID pagination + `JOIN FETCH` (avoids Hibernate `HHH90003004` in-memory pagination).
 
-### 2. 👨‍🎓 Comprehensive Student Registry
-- **Registration & Editing**: Input forms featuring required field indicators, placeholder guidelines, and real-time field error binding.
-- **Data Integrity**: Server-side uniqueness checking on email addresses to prevent duplicate accounts.
-- **Detailed Profiles**: Dedicated profile view displaying contact info, residential address, unique ID badge, and registration status.
+### 3. 👨‍🎓 Student & Course Management
+- Create, view, edit, and **soft-delete (Deactivate / Reactivate)** students and courses.
+- Case-insensitive **keyword search** (student name/email, course name/code) and **status filter** (`Active`, `Inactive`, `All Status`) with filter-preserving pagination.
+- Server-side uniqueness checks (email & course code) and strict DTO validation (`@Email`, phone `@Pattern`, `@DecimalMin`, `@Digits`, `@Size`).
 
-### 3. 📚 Course Catalog & Curriculum Control
-- Structured course codes (e.g., `CS101`, `WD301`) styled with dedicated code pills.
-- Tuition fee configuration with currency formatting (`₹`).
-- Status toggle allowing courses to be marked `Active` or `Inactive`.
+### 4. 📝 Multi-Course Enrollment & Billing
+- Live client-side tuition calculator while selecting multiple courses.
+- Database-level unique constraint (`uk_enrollment_student_course`) on `(student_id, course_id)` plus transactional deduplication of submitted `courseIds`.
+- **Unenroll** individual courses directly from the student enrollment details page with automatic redirect when the last course is removed.
 
-### 4. 📝 Interactive Multi-Course Enrollment
-- **Instant Tuition Estimator**: Checkbox multi-selection triggers instant client-side tuition calculation without page reloads.
-- **Live Summary Sidebar**: Displays the selected student's name, email, chosen courses count, and grand total fee.
-- **Enrollment Details**: Comprehensive breakdown of courses per student with totals in a professional receipt-style table.
-
-### 5. 🔒 Enterprise Security & Protection
-- Spring Security 6 filter chain with BCrypt password hashing.
-- Universal **CSRF (Cross-Site Request Forgery)** token protection on all post submissions.
-- Pre-seeded admin authentication with role-based dashboard access.
+### 5. 🧩 `/api/v1` REST API & OpenAPI / Swagger UI
+- Documented with **springdoc-openapi (`2.8.6`)** at `/swagger-ui.html` (OpenAPI JSON at `/v3/api-docs`).
+- Dedicated `ApiExceptionHandler` returning structured JSON errors (`timestamp`, `status`, `error`, `message`, `fieldErrors`).
 
 ---
 
 ## 🏗️ System Architecture
 
-The project follows a rigorous **Layered Architecture** adhering to SOLID principles:
-
 ```mermaid
 graph TD
-    User([🌐 Web Client]) <-->|HTTPS / HTML / JSON| Security[🛡️ Spring Security 6 Filter Chain]
-    Security <--> Controller[🎮 MVC Controllers]
-    
-    subgraph Presentation_Layer [Presentation Layer]
-        Controller -->|Populates Model| Thymeleaf[📄 Thymeleaf 3 + CSS3 Design System]
-        Controller <-->|Data Transfer| DTO[📦 DTO Validation Layer]
-    end
-    
-    subgraph Business_Layer [Business Logic Layer]
-        Controller <--> Service[⚙️ Service Interfaces & Impl]
-        Service <--> Mapper[🔄 ModelMapper]
-    end
-    
-    subgraph Persistence_Layer [Persistence Layer]
-        Service <--> Repository[🗄️ Spring Data JPA Repositories]
-        Repository <--> Entity[📐 JPA Entities]
-        Repository <--> DB[(🛢️ MySQL 8.0 Database)]
-    end
+    Client([🌐 Browser / API Client]) --> Security[🛡️ Spring Security 6 Dual Filter Chains]
+    Security -->|Form + CSRF| WebCtrl[🎮 MVC Controllers + Thymeleaf]
+    Security -->|HTTP Basic / Stateless| RestCtrl[🔌 REST API Controllers /api/v1]
+    RestCtrl -.-> Swagger[📘 OpenAPI / Swagger UI]
+
+    WebCtrl --> Service[⚙️ Transactional Service Layer]
+    RestCtrl --> Service
+    Service --> Mapper[🔄 ModelMapper & DTO Validation]
+    Service --> Repo[🗄️ Spring Data JPA Repositories]
+    Repo --> DB[(🛢️ MySQL 8.0 / H2 in Tests)]
 ```
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Layer | Component | Specification |
-|---|---|---|
-| **Core Platform** | Java | JDK 21 (LTS) |
-| **Framework** | Spring Boot | v3.4.5 |
-| **Security** | Spring Security | v6.x (BCrypt, CSRF, Session Management) |
-| **Persistence** | Spring Data JPA / Hibernate | ORM, Auto Schema Validation (`update`) |
-| **Database** | MySQL | v8.0+ via HikariCP connection pooling |
-| **View Engine** | Thymeleaf | v3.1 + Spring Security Extras |
-| **Frontend** | CSS3 Custom Tokens | Vanilla CSS, Bootstrap 5.3, Bootstrap Icons |
-| **Type Mapping** | ModelMapper | v3.2.3 |
-| **Validation** | Jakarta Validation | Hibernate Validator 8.x |
-| **Build Tool** | Apache Maven | Maven 3.9+ with included `mvnw` wrapper |
+| Layer | Technology |
+|---|---|
+| **Language & Runtime** | Java 21 (LTS) |
+| **Framework** | Spring Boot 3.4.5 |
+| **Security** | Spring Security 6 (BCrypt, RBAC, CSRF, HTTP Basic) |
+| **Persistence** | Spring Data JPA / Hibernate 6, HikariCP |
+| **Database** | MySQL 8.0 (Runtime) • H2 MySQL Mode (Tests) |
+| **Web UI** | Thymeleaf 3.1, Spring Security Extras, Bootstrap 5.3, Custom CSS |
+| **API Docs** | springdoc-openapi-starter-webmvc-ui 2.8.6 (OpenAPI 3 / Swagger UI) |
+| **Validation & Mapping** | Jakarta Validation (Hibernate Validator), ModelMapper 3.2.3 |
+| **Testing** | JUnit 5, Mockito, Spring Boot Test, MockMvc |
+| **Containerization** | Multi-stage Dockerfile (Eclipse Temurin 21 Alpine) |
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
+- **JDK 21+**
+- **MySQL 8.0+** (or skip local MySQL just to run the automated test suite)
 
-Ensure you have the following installed on your local machine:
-- **Java Development Kit (JDK 21 or higher)**
-- **MySQL Server (8.0 or higher)**
-
----
-
-### Step 1: Clone the Repository
-
+### 1. Clone the repository
 ```bash
-git clone https://github.com/anushka-singh/student-management-system.git
-cd student-management-system
+git clone <your-repo-url>
+cd student-management-system/studentmanagement
 ```
 
----
+### 2. Run locally
+Configuration is externalized via environment variables in `src/main/resources/application.properties`:
 
-### Step 2: Configure the Database
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8080` | Server port |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC` | JDBC URL |
+| `SPRING_DATASOURCE_USERNAME` | `root` | DB username |
+| `SPRING_DATASOURCE_PASSWORD` | *(empty)* | DB password |
+| `DB_POOL_SIZE` | `5` | HikariCP max pool size |
+| `THYMELEAF_CACHE` | `false` | Enable template caching (`true` in prod) |
+| `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | `Admin` / `admin@123` | Seeded admin login |
+| `APP_STUDENT_USERNAME` / `APP_STUDENT_PASSWORD` | `student` / `student@123` | Seeded demo student login |
 
-Open `studentmanagement/src/main/resources/application.properties` and verify your MySQL connection settings:
-
-```properties
-spring.application.name=studentmanagement
-
-# MySQL Datasource Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=your_mysql_password
-
-# JPA / Hibernate
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=false
-spring.jpa.properties.hibernate.format_sql=true
-spring.thymeleaf.cache=false
-```
-
-> [!TIP]
-> The database `student_mgmt_db` will automatically be created on startup if it doesn't already exist.
-
----
-
-### Step 3: Run the Application
-
-#### Windows (PowerShell / Command Prompt):
+**PowerShell (Windows):**
 ```powershell
-cd studentmanagement
+$env:SPRING_DATASOURCE_PASSWORD="your_mysql_password"
 .\mvnw.cmd spring-boot:run
 ```
 
-#### macOS / Linux:
+**macOS / Linux:**
 ```bash
-cd studentmanagement
-./mvnw spring-boot:run
+SPRING_DATASOURCE_PASSWORD=your_mysql_password ./mvnw spring-boot:run
 ```
+
+> **Note:** Enable the `local` Spring profile (`-Dspring-boot.run.profiles=local`) if you also want rolling file logs written to `./logs/studentmanagement.log`. By default, logs go to stdout (cloud/container friendly).
 
 ---
 
 ## 🔑 Default Credentials
 
-Upon startup, `DataInitializer` automatically populates the database with default administrative credentials and rich mock data (students, courses, and active enrollments):
+On startup, `DataIntializer` seeds sample courses (8), students (15), enrollments (25), and two demo accounts:
 
-<div align="center">
+| Role | Username | Password | Landing Page |
+|---|---|---|---|
+| **ADMIN** | `Admin` | `admin@123` | `/dashboard` |
+| **STUDENT** *(linked to Aarav Sharma)* | `student` | `student@123` | `/student/dashboard` |
 
-| Attribute | Access Detail |
-|---|---|
-| **Login URL** | [`http://localhost:8080/login`](http://localhost:8080/login) |
-| **Username** | `Admin` |
-| **Password** | `admin@123` |
-| **Default Role** | `ADMIN` |
+- Login URL: `http://localhost:8080/login`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
 
-</div>
-
----
-
-## 🗺️ Route Directory
-
-| Endpoint | HTTP Method | View Template | Description |
-|---|:---:|---|---|
-| `/login` | `GET` | `login.html` | Custom glassmorphism login portal |
-| `/dashboard` | `GET` | `dashboard.html` | Metrics overview & recent enrollments |
-| `/students/list` | `GET` | `students.html` | Paginated student directory with search |
-| `/students/new` | `GET` | `add-student.html` | Register a new student |
-| `/students/save` | `POST` | — | Process new student creation |
-| `/students/{id}` | `GET` | `view-student.html` | Detailed student profile view |
-| `/students/{id}/edit` | `GET` | `edit-student.html` | Update student profile information |
-| `/course/list` | `GET` | `courses.html` | Paginated catalog of academic courses |
-| `/course/new` | `GET` | `add-course.html` | Register a new course offering |
-| `/course/{id}` | `GET` | `view-course.html` | Course specification & fee display |
-| `/course/{id}/edit` | `GET` | `edit-course.html` | Edit course curriculum & status |
-| `/enrollments/showEnroll` | `GET` | `enroll-course.html` | Multi-select enrollment & live billing |
-| `/enrollments/enrollCourse` | `POST` | — | Save new course enrollments |
-| `/enrollments/enrollmentList` | `GET` | `enrolled-students.html` | Master enrolled students ledger |
-| `/enrollments/getStudentEnrollmentDetails/{id}` | `GET` | `enrollment-details.html` | Student itemized tuition breakdown |
+> Override `APP_ADMIN_PASSWORD` and `APP_STUDENT_PASSWORD` via environment variables before exposing this app publicly.
 
 ---
 
-## 👩‍💻 Author
+## 🔌 REST API & Swagger UI
 
-<div align="center">
+Interactive documentation is available at **`/swagger-ui.html`** (click **Authorize** and enter `Admin` / `admin@123` or `student` / `student@123`).
 
-### **Anushka Singh**
-
-*Full Stack Software Engineer & Java Specialist*
-
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/anushka-singh)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com)
-[![Portfolio](https://img.shields.io/badge/Portfolio-6366f1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/anushka-singh)
-
-</div>
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/dashboard/stats` | `ADMIN` | Dashboard metrics summary |
+| `GET` | `/api/v1/students?page=&size=&keyword=&status=` | `ADMIN` | Search, filter & paginate students |
+| `GET` | `/api/v1/students/{id}` | `ADMIN` | Get student by ID |
+| `POST` | `/api/v1/students` | `ADMIN` | Create student (`201` / `400` / `409`) |
+| `PUT` | `/api/v1/students/{id}` | `ADMIN` | Update student |
+| `PATCH` | `/api/v1/students/{id}/toggle-status` | `ADMIN` | Deactivate or reactivate student |
+| `GET` | `/api/v1/courses?page=&size=&keyword=&status=` | `ADMIN`, `STUDENT` | Search, filter & paginate courses |
+| `GET` | `/api/v1/courses/{id}` | `ADMIN`, `STUDENT` | Get course by ID |
+| `POST` | `/api/v1/courses` | `ADMIN` | Create course (`201` / `400` / `409`) |
+| `PUT` | `/api/v1/courses/{id}` | `ADMIN` | Update course |
+| `PATCH` | `/api/v1/courses/{id}/toggle-status` | `ADMIN` | Deactivate or reactivate course |
+| `GET` | `/api/v1/enrollments?page=&size=&keyword=` | `ADMIN` | List & search enrolled students |
+| `GET` | `/api/v1/enrollments/students/{studentId}` | `ADMIN` | Student course & fee breakdown |
+| `POST` | `/api/v1/enrollments` | `ADMIN` | Enroll student into courses (`201`) |
+| `DELETE` | `/api/v1/enrollments/students/{studentId}/courses/{courseId}` | `ADMIN` | Unenroll student from course (`204`) |
 
 ---
 
-## 📄 License
+## 🗺️ Web Route Directory
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for complete details.
+| Route | Method | Access | Purpose |
+|---|:---:|:---:|---|
+| `/` | `GET` | Public | Smart redirect to `/login`, `/dashboard`, or `/student/dashboard` |
+| `/login` | `GET` | Public | Login portal |
+| `/dashboard` | `GET` | `ADMIN` | Analytics dashboard & recent enrollments |
+| `/students/list` | `GET` | `ADMIN` | Searchable, status-filtered student directory |
+| `/students/new` • `/students/save` | `GET` • `POST` | `ADMIN` | Create student |
+| `/students/{id}` • `/students/{id}/edit` • `/students/{id}/update` | `GET` • `GET` • `POST` | `ADMIN` | View & edit student |
+| `/students/{id}/toggle-status` | `POST` | `ADMIN` | Deactivate / reactivate student |
+| `/course/list` | `GET` | `ADMIN` | Searchable, status-filtered course catalog |
+| `/course/new` • `/course` | `GET` • `POST` | `ADMIN` | Create course |
+| `/course/{id}` • `/course/{id}/edit` • `/course/{id}/update` | `GET` • `GET` • `POST` | `ADMIN` | View & edit course |
+| `/course/{id}/toggle-status` | `POST` | `ADMIN` | Deactivate / reactivate course |
+| `/enrollments/showEnroll` • `/enrollments/enrollCourse` | `GET` • `POST` | `ADMIN` | Multi-course enrollment & live fee estimator |
+| `/enrollments/enrollmentList` | `GET` | `ADMIN` | Searchable enrolled students ledger |
+| `/enrollments/getStudentEnrollmentDetails/{id}` | `GET` | `ADMIN` | Itemized tuition breakdown |
+| `/enrollments/{studentId}/courses/{courseId}/unenroll` | `POST` | `ADMIN` | Remove course from student enrollment |
+| `/student/dashboard` | `GET` | `STUDENT` | Student's own courses & tuition summary |
+| `/student/courses` | `GET` | `STUDENT` | Active course catalog with enrollment status |
+| `/student/profile` | `GET` | `STUDENT` | Read-only student profile |
+| `/swagger-ui.html` • `/v3/api-docs` | `GET` | Public | OpenAPI 3 / Swagger UI |
 
-```text
-MIT License
-Copyright (c) 2026 Anushka Singh. All rights reserved.
+---
+
+## 🧪 Testing
+
+The test suite uses an **H2 in-memory database** (`MODE=MySQL`), so no local MySQL installation is needed:
+
+```bash
+cd studentmanagement
+./mvnw test
 ```
+
+**21 tests passing:**
+- `StudentServiceImplTest` — `404` handling, status toggle, keyword/status filter normalization
+- `EnrollmentServiceImplTest` — duplicate `courseIds` deduplication, unenroll `404` & remaining-count behavior, total fee calculation
+- `SecurityAndControllerTest` — `/` routing, role-based login redirects, RBAC `403` isolation, `404` pages, CSRF + validation errors
+- `RestApiAndSwaggerTest` — `/v3/api-docs`, `/swagger-ui.html`, `401` JSON, `STUDENT` RBAC on `/api/v1/**`, full student + enrollment API lifecycle (`201`, `409`, `400`, `404`, `200`, `204`)
+- `StudentmanagementApplicationTests` — Spring context bootstrap on H2
+
+---
+
+## ☁️ Deploy on Render + Filess.io
+
+A multi-stage Java 21 `Dockerfile` (sized for Render's 512 MB free tier with `-XX:MaxRAMPercentage=70.0`) is included under `studentmanagement/`.
+
+1. Create a MySQL database on [Filess.io](https://filess.io/) and copy host, port, database name, username, and password.
+2. On **Render → New → Web Service**, connect this repo with:
+   - **Root Directory:** `studentmanagement`
+   - **Runtime:** `Docker`
+   - **Instance Type:** `Free`
+   - **Health Check Path:** `/login`
+3. Set these Environment Variables:
+   - `SPRING_DATASOURCE_URL` = `jdbc:mysql://<host>:<port>/<db_name>?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false`
+   - `SPRING_DATASOURCE_USERNAME` = `<username>`
+   - `SPRING_DATASOURCE_PASSWORD` = `<password>`
+   - `THYMELEAF_CACHE` = `true`
+   - `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` = `<strong_credentials>`
+   - `APP_STUDENT_USERNAME` / `APP_STUDENT_PASSWORD` = `<demo_student_credentials>`
+
+---
+
+## 📄 Attribution & License
+
+Originally created by **Anushka Singh** under the [MIT License](LICENSE) — enhanced with RBAC, Student Portal, search/filtering/unenroll workflows, `/api/v1` REST API + Swagger UI, automated H2 tests, and Docker/Render deployment support.

@@ -1,11 +1,15 @@
 package com.cwm.studentmanagement.model;
 
-import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 /*
@@ -29,6 +33,14 @@ public class Users {
 	
 	@Column(nullable = false)
 	private boolean active;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private Role role = Role.ADMIN;
+
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "student_id", unique = true)
+	private Students student;
 
 	public Long getId() {
 		return id;
@@ -60,6 +72,22 @@ public class Users {
 
 	public void setActive(boolean active) {
 		this.active = active;
+	}
+
+	public Role getRole() {
+		return role;
+	}
+
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public Students getStudent() {
+		return student;
+	}
+
+	public void setStudent(Students student) {
+		this.student = student;
 	}
 	
 	

@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.UniqueConstraint;
 
 /*
  * Copyright (c) 2026 Anushka Singh
@@ -19,7 +19,13 @@ import jakarta.validation.constraints.NotNull;
  */
 
 @Entity
-@Table(name="enrollment")
+@Table(
+	name = "enrollment",
+	uniqueConstraints = @UniqueConstraint(
+		name = "uk_enrollment_student_course",
+		columnNames = {"student_id", "course_id"}
+	)
+)
 public class Enrollment {
 	
 	@Id

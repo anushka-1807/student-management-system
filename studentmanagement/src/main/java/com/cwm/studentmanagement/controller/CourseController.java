@@ -37,7 +37,7 @@ public class CourseController {
 	
 	@GetMapping("/new")
 	public String showCreateCourse(Model model) {
-		log.info("Get /course/new - showing create cousre page.");
+		log.info("GET /course/new - showing create course page");
 		model.addAttribute("courseDto", new CourseDTO());
 		return "add-course";
 	}
@@ -45,18 +45,31 @@ public class CourseController {
 	
 	@GetMapping("/list")
 	public String listCourses(@RequestParam(defaultValue = "0") int page,
-							@RequestParam(defaultValue = "3") int size,
+							@RequestParam(defaultValue = "10") int size,
+							@RequestParam(defaultValue = "") String keyword,
+							@RequestParam(defaultValue = "active") String status,
 							Model model,
 							@RequestParam(value="message", required = false) String message) 
 	{
-		log.info("Get /course/list - showing cousre list page.");
+		log.info("GET /course/list - page: {}, size: {}, keyword: {}, status: {}", page, size, keyword, status);
 	
-		Page<CourseDTO> courses = courseService.getCourses(page, size);
+		int safePage = Math.max(page, 0);
+		int safeSize = Math.min(Math.max(size, 1), 50);
+		String normalizedStatus = normalizeStatus(status);
+		Page<CourseDTO> courses = courseService.getCourses(safePage, safeSize, keyword, normalizedStatus);
 		model.addAttribute("courses", courses);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("status", normalizedStatus);
 		model.addAttribute("message", message);
 		
 		
 		return "courses";
+	}
+
+	private String normalizeStatus(String status) {
+		if ("inactive".equalsIgnoreCase(status)) return "inactive";
+		if ("all".equalsIgnoreCase(status)) return "all";
+		return "active";
 	}
 	
 
@@ -114,7 +127,7 @@ public class CourseController {
 			Model model,
 			RedirectAttributes redirectAttributes) {
 		
-		log.info("Post /{id}/update - update course request received. {}", id);
+		log.info("POST /course/{}/update - update course request received", id);
 		
 		if(bindingResult.hasErrors()) {
 			log.error("Post /{id}/update - page return due to validation error.");
@@ -135,6 +148,21 @@ public class CourseController {
 		
 		return "redirect:/course/list";
 		
+	}
+
+	@PostMapping("/{id}/toggle-status")
+	public String toggleCourseStatus(@PathVariable Long id,
+			@RequestParam(defaultValue = "list") String source,
+			RedirectAttributes redirectAttributes) {
+
+		CourseDTO updated = courseService.toggleCourseStatus(id);
+		String stateLabel = updated.isActive() ? "activated" : "deactivated";
+		redirectAttributes.addFlashAttribute("message", "Course " + stateLabel + " successfully!");
+
+		if ("view".equalsIgnoreCase(source)) {
+			return "redirect:/course/" + id;
+		}
+		return "redirect:/course/list";
 	}
 	
 	

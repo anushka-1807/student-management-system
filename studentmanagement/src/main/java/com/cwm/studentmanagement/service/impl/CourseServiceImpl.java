@@ -8,14 +8,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.cwm.studentmanagement.controller.CourseController;
 import com.cwm.studentmanagement.dto.CourseDTO;
+import com.cwm.studentmanagement.exception.ResourceNotFoundException;
 import com.cwm.studentmanagement.model.Courses;
 import com.cwm.studentmanagement.repository.CourseRepository;
 import com.cwm.studentmanagement.service.CourseService;
@@ -57,19 +56,32 @@ public class CourseServiceImpl implements CourseService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Page<CourseDTO> getCourses(int page, int size) {
-		log.info("list of course from: {}", page);
-		
+	public Page<CourseDTO> getCourses(int page, int size, String keyword, String status) {
+		log.info("Fetching courses page: {}, size: {}, keyword: {}, status: {}", page, size, keyword, status);
+
+		String normalizedKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+		Boolean activeFilter = parseStatusFilter(status);
+
 		PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Direction.DESC, "id"));
-		return courseRepository.findByActiveTrue(pageRequest)
+		return courseRepository.searchCourses(normalizedKeyword, activeFilter, pageRequest)
 				.map(course -> mapper.map(course, CourseDTO.class));
+	}
+
+	private Boolean parseStatusFilter(String status) {
+		if ("inactive".equalsIgnoreCase(status)) {
+			return Boolean.FALSE;
+		}
+		if ("all".equalsIgnoreCase(status)) {
+			return null;
+		}
+		return Boolean.TRUE;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public CourseDTO getCourseById(Long id) {
 		Courses course = courseRepository.findById(id)
-							.orElseThrow(() -> new RuntimeException("No course found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
 	
 		return mapper.map(course, CourseDTO.class);
 	}
@@ -77,12 +89,22 @@ public class CourseServiceImpl implements CourseService {
 	@Override
 	public CourseDTO updateCourse(Long id, CourseDTO courseDTO) {
 		Courses course = courseRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("No course found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
 		
 		mapper.map(courseDTO, course);
 		
 		Courses updated = courseRepository.save(course);
 		
+		return mapper.map(updated, CourseDTO.class);
+	}
+
+	@Override
+	public CourseDTO toggleCourseStatus(Long id) {
+		Courses course = courseRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+
+		course.setActive(!course.isActive());
+		Courses updated = courseRepository.save(course);
 		return mapper.map(updated, CourseDTO.class);
 	}
 
@@ -94,6 +116,7 @@ public class CourseServiceImpl implements CourseService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<CourseDTO> getAllCourses() {
 		return courseRepository.findByActiveTrue(Sort.by("courseName")).stream()
 				.map(course -> mapper.map(course, CourseDTO.class))

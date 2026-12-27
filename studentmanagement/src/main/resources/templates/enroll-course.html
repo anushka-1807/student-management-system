@@ -33,7 +33,7 @@
                                     <i class="bi bi-journal-check"></i>
                                     <span>Course Selection</span>
                                 </div>
-                                <span class="badge" style="background:rgba(99,102,241,.1);color:var(--primary);font-size:.75rem;padding:4px 8px;">Multi-select allowed</span>
+                                <span class="badge badge-soft-primary" style="font-size:.75rem;padding:4px 8px;">Multi-select allowed</span>
                             </div>
                             <div class="card-body p-0">
                                 <div class="p-3" th:if="${#fields.hasErrors('courseIds')}">
@@ -71,8 +71,7 @@
                                                 <td data-label="Course">
                                                     <label th:for="|course-${course.id}|" class="mb-0 fw-semibold text-primary" style="cursor:pointer;" th:text="${course.courseName}"></label>
                                                     <div>
-                                                        <code style="background:rgba(99,102,241,.08);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:.75rem;"
-                                                              th:text="${course.courseCode}"></code>
+                                                        <code th:text="${course.courseCode}"></code>
                                                     </div>
                                                 </td>
                                                 <td data-label="Duration" th:text="${course.duration}"></td>

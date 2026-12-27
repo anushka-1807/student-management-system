@@ -1,8 +1,9 @@
 package com.cwm.studentmanagement.dto;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -17,22 +18,26 @@ public class CourseDTO {
 	private Long id;
 	
 	@NotBlank(message = "Course name is required.")
-	@Size(max=150, message="Max of 150 characters allowed")
+	@Size(max = 150, message = "Max of 150 characters allowed")
 	private String courseName;
 	
 	@NotBlank(message = "Course code is required.")
+	@Size(max = 50, message = "Max of 50 characters allowed")
 	private String courseCode;
 	
 	@NotBlank(message = "Course duration is required.")
+	@Size(max = 50, message = "Max of 50 characters allowed")
 	private String duration;
 
-    @NotNull(message = "Course fee is required.")
-    private BigDecimal fee;
+	@NotNull(message = "Course fee is required.")
+	@DecimalMin(value = "0.00", message = "Course fee cannot be negative.")
+	@Digits(integer = 10, fraction = 2, message = "Course fee must be a valid amount with up to 2 decimals.")
+	private BigDecimal fee;
 
-    @Size(max=500, message="Max of 500 characters allowed")
-    private String description;
+	@Size(max = 500, message = "Max of 500 characters allowed")
+	private String description;
     
-    private boolean active;
+	private boolean active;
 
 	public boolean isActive() {
 		return active;

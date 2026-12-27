@@ -17,7 +17,7 @@ import com.cwm.studentmanagement.service.EnrollmentService;
 @Controller
 public class DashboardController {
 	
-	private static final Logger log = LoggerFactory.getLogger(EnrollmentController.class);
+	private static final Logger log = LoggerFactory.getLogger(DashboardController.class);
 	
 	private final EnrollmentService enrollmentService;
 	private final DashboardService dashboardService;
@@ -31,6 +31,7 @@ public class DashboardController {
 	
 	@GetMapping("/dashboard")
 	public String dashboard(Model model) {
+		log.info("GET /dashboard - loading analytics dashboard");
 		model.addAttribute("dashboardStats", dashboardService.getDashboardStats());
 		model.addAttribute("students", enrollmentService.getRecentlyEnrolledStudents());
 		return "dashboard";

@@ -23,6 +23,11 @@
                 </a>
             </div>
 
+            <div th:if="${message}" class="alert alert-success" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${message}"></span>
+            </div>
+
             <div class="row g-4">
                 <!-- Left: Student Info & Summary card -->
                 <div class="col-lg-4">
@@ -33,10 +38,10 @@
                         <div class="card-body">
                             <!-- Student Profile Card -->
                             <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;font-weight:700;flex-shrink:0;"
+                                <div class="avatar-circle" style="width:48px;height:48px;font-size:1.2rem;"
                                      th:text="${#strings.substring(enrollmentSummaryDTO.studentName,0,1)}">S</div>
-                                <div>
-                                    <h4 class="mb-0 fw-bold" style="font-size:1.15rem;" th:text="${enrollmentSummaryDTO.studentName}"></h4>
+                                <div style="min-width:0;flex:1;">
+                                    <h4 class="mb-0 fw-bold" style="font-size:1.15rem;overflow-wrap:break-word;" th:text="${enrollmentSummaryDTO.studentName}"></h4>
                                     <div class="text-muted small text-truncate" th:text="${enrollmentSummaryDTO.email}">student@example.com</div>
                                 </div>
                             </div>
@@ -45,7 +50,7 @@
                             <div class="info-box mb-3">
                                 <div class="info-row">
                                     <span class="info-label">Enrolled Courses:</span>
-                                    <span class="badge" style="background:rgba(99,102,241,.12);color:var(--primary);font-size:.85rem;font-weight:700;"
+                                    <span class="badge badge-soft-primary" style="font-size:.85rem;font-weight:700;"
                                           th:text="${enrollmentSummaryDTO.courseCount} + ' Courses'">0 Courses</span>
                                 </div>
                                 <div class="info-row border-top pt-2 mt-2">
@@ -70,7 +75,7 @@
                                 <i class="bi bi-journal-check"></i>
                                 <span>Enrolled Courses</span>
                             </div>
-                            <span class="badge" style="background:rgba(99,102,241,.1);color:var(--primary);font-size:.75rem;padding:4px 8px;">
+                            <span class="badge badge-soft-primary" style="font-size:.75rem;padding:4px 8px;">
                                 <span th:text="${enrollmentSummaryDTO.courseList.size()}">0</span> Active Registrations
                             </span>
                         </div>
@@ -86,6 +91,7 @@
                                             <th>Course Name</th>
                                             <th>Description</th>
                                             <th class="text-end">Fee</th>
+                                            <th class="text-end">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -97,13 +103,24 @@
                                                 th:text="${course.description ?: '—'}"></td>
                                             <td data-label="Fee" class="text-end fw-bold"
                                                 th:text="'₹' + ${#numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                            <td data-label="Action" class="text-end">
+                                                <form th:action="@{/enrollments/{studentId}/courses/{courseId}/unenroll(studentId=${enrollmentSummaryDTO.studentId}, courseId=${course.id}, source=${source})}"
+                                                      method="post" class="d-inline"
+                                                      onsubmit="return confirm('Remove this course from the student enrollment?');">
+                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Unenroll">
+                                                        <i class="bi bi-trash"></i> Unenroll
+                                                    </button>
+                                                </form>
+                                            </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <tr style="background:var(--surface-2);">
+                                        <tr>
                                             <td colspan="2" class="fw-bold text-end">Total Tuition:</td>
                                             <td class="text-end fw-bold text-primary" style="font-size:1.05rem;"
                                                 th:text="'₹' + ${#numbers.formatDecimal(enrollmentSummaryDTO.totalFee, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                            <td></td>
                                         </tr>
                                     </tfoot>
                                 </table>

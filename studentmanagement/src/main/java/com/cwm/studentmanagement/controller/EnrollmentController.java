@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cwm.studentmanagement.dto.EnrollmentDTO;
 import com.cwm.studentmanagement.dto.EnrollmentSummaryDTO;
-import com.cwm.studentmanagement.dto.StudentDTO;
 import com.cwm.studentmanagement.service.CourseService;
 import com.cwm.studentmanagement.service.EnrollmentService;
 import com.cwm.studentmanagement.service.StudentService;
@@ -59,14 +58,18 @@ public class EnrollmentController {
 	
 	@GetMapping("/enrollmentList")
 	public String enrollmentList(@RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "3") int size,
+			@RequestParam(defaultValue = "10") int size,
+			@RequestParam(defaultValue = "") String keyword,
 			Model model,
 			@RequestParam(value="message", required = false) String message) 
 	{
-		log.info("Get /enrollmentList - showing enrolled student list page");
+		log.info("GET /enrollments/enrollmentList - page: {}, size: {}, keyword: {}", page, size, keyword);
 		
-		Page<EnrollmentSummaryDTO> students = enrollmentService.getEnrolledStudents(page, size);
+		int safePage = Math.max(page, 0);
+		int safeSize = Math.min(Math.max(size, 1), 50);
+		Page<EnrollmentSummaryDTO> students = enrollmentService.getEnrolledStudents(safePage, safeSize, keyword);
 		model.addAttribute("students", students);
+		model.addAttribute("keyword", keyword);
 		model.addAttribute("message", message);
 		
 		return "enrolled-students";
@@ -108,6 +111,21 @@ public class EnrollmentController {
 		
 		return "enrollment-details";
 		
+	}
+
+	@PostMapping("/{studentId}/courses/{courseId}/unenroll")
+	public String unenrollCourse(@PathVariable Long studentId,
+			@PathVariable Long courseId,
+			@RequestParam(defaultValue = "enrollments") String source,
+			RedirectAttributes redirectAttributes) {
+
+		boolean hasRemaining = enrollmentService.unenrollStudentFromCourse(studentId, courseId);
+		redirectAttributes.addFlashAttribute("message", "Course removed from student enrollment.");
+
+		if (!hasRemaining) {
+			return "redirect:/enrollments/enrollmentList";
+		}
+		return "redirect:/enrollments/getStudentEnrollmentDetails/" + studentId + "?source=" + source;
 	}
 	
 	

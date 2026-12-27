@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.cwm.studentmanagement.model.Courses;
 import com.cwm.studentmanagement.model.Enrollment;
+import com.cwm.studentmanagement.model.Role;
 import com.cwm.studentmanagement.model.Students;
 import com.cwm.studentmanagement.model.Users;
 import com.cwm.studentmanagement.repository.CourseRepository;
@@ -20,6 +22,18 @@ import com.cwm.studentmanagement.repository.UsersRepository;
 
 @Configuration
 public class DataIntializer {
+
+	@Value("${app.admin.username:Admin}")
+	private String adminUsername;
+
+	@Value("${app.admin.password:admin@123}")
+	private String adminPassword;
+
+	@Value("${app.student.username:student}")
+	private String studentUsername;
+
+	@Value("${app.student.password:student@123}")
+	private String studentPassword;
 
 	@Bean
 	CommandLineRunner loadSampleData(UsersRepository usersRepository,
@@ -31,16 +45,18 @@ public class DataIntializer {
 		return args -> {
 
 			// ── Admin user ──────────────────────────────────────────────────
-			if (!usersRepository.existsByUsername("Admin")) {
+			if (!usersRepository.existsByUsername(adminUsername)) {
 				Users users = new Users();
-				users.setUsername("Admin");
-				users.setPassword(passwordEncoder.encode("admin@123"));
+				users.setUsername(adminUsername);
+				users.setPassword(passwordEncoder.encode(adminPassword));
+				users.setRole(Role.ADMIN);
 				users.setActive(true);
 				usersRepository.save(users);
 			}
 
-			// ── Skip if mock data already exists ────────────────────────────
+			// ── Skip mock data if already seeded (still ensure demo student user) ─
 			if (courseRepository.count() > 0 || studentRepository.count() > 0) {
+				ensureDemoStudentAccount(usersRepository, passwordEncoder, studentRepository);
 				return;
 			}
 
@@ -167,7 +183,27 @@ public class DataIntializer {
 					enroll(s14, c_uiux, daysAgo(12)),
 					enroll(s15, c_python, daysAgo(7)),
 					enroll(s15, c_aws, daysAgo(7))));
+
+			ensureDemoStudentAccount(usersRepository, passwordEncoder, studentRepository);
 		};
+	}
+
+	private void ensureDemoStudentAccount(UsersRepository usersRepository,
+			PasswordEncoder passwordEncoder,
+			StudentRepository studentRepository) {
+		if (usersRepository.existsByUsername(studentUsername)) {
+			return;
+		}
+		studentRepository.findByEmailIgnoreCase("aarav.sharma@gmail.com")
+				.ifPresent(demoStudent -> {
+					Users studentUser = new Users();
+					studentUser.setUsername(studentUsername);
+					studentUser.setPassword(passwordEncoder.encode(studentPassword));
+					studentUser.setRole(Role.STUDENT);
+					studentUser.setStudent(demoStudent);
+					studentUser.setActive(true);
+					usersRepository.save(studentUser);
+				});
 	}
 
 	// ── Helpers ──────────────────────────────────────────────────────────────

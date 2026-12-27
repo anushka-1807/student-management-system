@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+<div class="d-flex" id="wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div id="page-content-wrapper">
+        <div th:replace="~{fragments/layout :: navbar}"></div>
+
+        <div class="container-fluid px-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="mb-0">Course Catalog</h2>
+                    <p class="text-muted mb-0" style="font-size:.85rem;margin-top:2px;">All active courses currently offered</p>
+                </div>
+                <a th:href="@{/student/dashboard}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-journal-bookmark"></i> Available Courses
+                </div>
+                <div class="card-body p-0">
+                    <div class="text-muted p-4" th:if="${courses.isEmpty()}">
+                        <i class="bi bi-inbox me-2"></i>No active courses are available right now.
+                    </div>
+                    <div class="table-responsive" th:if="${!courses.isEmpty()}">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Code</th>
+                                    <th>Duration</th>
+                                    <th>Fee</th>
+                                    <th>Enrollment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="course : ${courses}">
+                                    <td data-label="Course">
+                                        <div class="fw-semibold" th:text="${course.courseName}"></div>
+                                        <div class="text-muted small" th:text="${course.description}"></div>
+                                    </td>
+                                    <td data-label="Code">
+                                        <code th:text="${course.courseCode}"></code>
+                                    </td>
+                                    <td data-label="Duration" th:text="${course.duration}"></td>
+                                    <td data-label="Fee" class="fw-semibold"
+                                        th:text="'₹' + ${#numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                    <td data-label="Enrollment">
+                                        <span class="badge-pill badge-active" th:if="${enrolledCourseIds.contains(course.id)}">
+                                            <i class="bi bi-check-circle-fill" style="font-size:.65rem;"></i> Enrolled
+                                        </span>
+                                        <span class="badge-pill badge-inactive" th:unless="${enrolledCourseIds.contains(course.id)}">
+                                            Not Enrolled
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

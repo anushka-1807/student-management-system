@@ -1,6 +1,8 @@
 package com.cwm.studentmanagement.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /*
@@ -13,20 +15,25 @@ public class StudentDTO {
 	private Long id;
 	
 	@NotBlank(message = "First name is required")
+	@Size(max = 100, message = "First name must be within 100 characters")
 	private String firstName;
 	
-	@NotBlank(message = "last name is required")
+	@NotBlank(message = "Last name is required")
+	@Size(max = 100, message = "Last name must be within 100 characters")
 	private String lastName;
 	
 	@NotBlank(message = "Email is required")
+	@Email(message = "Please enter a valid email address")
+	@Size(max = 150, message = "Email must be within 150 characters")
 	private String email;
 	
+	@Pattern(regexp = "^$|^[0-9+\\-()\\s]{7,20}$", message = "Please enter a valid phone number")
 	private String phoneNumber;
 	
-	@Size(max=500, message = "Address must be within 500 characters")
+	@Size(max = 500, message = "Address must be within 500 characters")
 	private String address;
 	
-    private boolean active;
+	private boolean active;
 	
 
 	public Long getId() {

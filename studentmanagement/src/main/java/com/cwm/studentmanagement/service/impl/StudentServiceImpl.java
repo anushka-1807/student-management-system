@@ -13,9 +13,8 @@ import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.cwm.studentmanagement.dto.CourseDTO;
 import com.cwm.studentmanagement.dto.StudentDTO;
-import com.cwm.studentmanagement.model.Courses;
+import com.cwm.studentmanagement.exception.ResourceNotFoundException;
 import com.cwm.studentmanagement.model.Students;
 import com.cwm.studentmanagement.repository.StudentRepository;
 import com.cwm.studentmanagement.service.StudentService;
@@ -57,21 +56,35 @@ public class StudentServiceImpl implements StudentService {
 	}
 
 	@Override
-	public Page<StudentDTO> getStudents(int page, int size) {
-		log.info("list of student from: {}", page);
-		
+	@Transactional(readOnly = true)
+	public Page<StudentDTO> getStudents(int page, int size, String keyword, String status) {
+		log.info("Fetching students page: {}, size: {}, keyword: {}, status: {}", page, size, keyword, status);
+
+		String normalizedKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+		Boolean activeFilter = parseStatusFilter(status);
+
 		PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Direction.DESC, "id"));
-		return studentRepository.findByActiveTrue(pageRequest)
+		return studentRepository.searchStudents(normalizedKeyword, activeFilter, pageRequest)
 				.map(student -> mapper.map(student, StudentDTO.class));
+	}
+
+	private Boolean parseStatusFilter(String status) {
+		if ("inactive".equalsIgnoreCase(status)) {
+			return Boolean.FALSE;
+		}
+		if ("all".equalsIgnoreCase(status)) {
+			return null;
+		}
+		return Boolean.TRUE;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public StudentDTO getStudentById(Long id) {
 		Students student = studentRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("No student found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
 
-			return mapper.map(student, StudentDTO.class);
+		return mapper.map(student, StudentDTO.class);
 	}
 
 	@Override
@@ -84,7 +97,7 @@ public class StudentServiceImpl implements StudentService {
 	@Override
 	public StudentDTO updateStudent(Long id, StudentDTO studentDTO) {
 		Students student = studentRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("No student found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
 		
 		mapper.map(studentDTO, student);
 		
@@ -92,8 +105,19 @@ public class StudentServiceImpl implements StudentService {
 		
 		return mapper.map(updated, StudentDTO.class);
 	}
+
+	@Override
+	public StudentDTO toggleStudentStatus(Long id) {
+		Students student = studentRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+
+		student.setActive(!student.isActive());
+		Students updated = studentRepository.save(student);
+		return mapper.map(updated, StudentDTO.class);
+	}
 	
 	@Override
+	@Transactional(readOnly = true)
 	public List<StudentDTO> getAllStudents() {
 		return studentRepository.findByActiveTrue().stream()
 				.map(student -> mapper.map(student, StudentDTO.class))

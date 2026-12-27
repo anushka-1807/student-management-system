@@ -1,13 +1,12 @@
 package com.cwm.studentmanagement.service.impl;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
-import java.util.Map;
-import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.cwm.studentmanagement.dto.DashboardStatsDTO;
 import com.cwm.studentmanagement.repository.CourseRepository;
@@ -17,6 +16,7 @@ import com.cwm.studentmanagement.service.DashboardService;
 
 
 @Service
+@Transactional(readOnly = true)
 public class DashboardServiceImpl implements DashboardService {
 
 	private final EnrollmentRepository enrollmentRepository;
@@ -34,8 +34,8 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Override
 	public DashboardStatsDTO getDashboardStats() {
-		long totalStudents = studentRepository.count();
-		long totalCourse = courseRepository.count();
+		long totalStudents = studentRepository.countByActiveTrue();
+		long totalCourses = courseRepository.countByActiveTrue();
 		String topPerformingCourse = getTopPerformingCourse();
 		
 		YearMonth currentMonth = YearMonth.now();
@@ -46,37 +46,18 @@ public class DashboardServiceImpl implements DashboardService {
 		
 		DashboardStatsDTO dashboardStatsDTO = new DashboardStatsDTO();
 		dashboardStatsDTO.setTotalStudents(totalStudents);
-		dashboardStatsDTO.setTotalCourses(totalCourse);
+		dashboardStatsDTO.setTotalCourses(totalCourses);
 		dashboardStatsDTO.setTopPerformingCourse(topPerformingCourse);
 		dashboardStatsDTO.setStudentsEnrolledThisMonth(studentEnrolledThisMonth);
 		
 		return dashboardStatsDTO;
 	}
 	
-	private String getTopPerformingCourse() {   
-		
-		return enrollmentRepository.findAll()
+	private String getTopPerformingCourse() {
+		return enrollmentRepository.findTopCourseNames(PageRequest.of(0, 1))
 				.stream()
-				.collect(Collectors.groupingBy(e -> e.getCourse().getCourseName(), Collectors.counting()))
-				.entrySet()
-				.stream()  
-				.max(Map.Entry.comparingByValue()) //(java, 6) (angular, 5) (react, 2)
-				.map(Map.Entry::getKey)
+				.findFirst()
 				.orElse("N/A");
-		
 	}
 
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 }

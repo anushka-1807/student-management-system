@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import com.cwm.studentmanagement.config.ModelMapperConfig;
 import com.cwm.studentmanagement.dto.StudentDTO;
 import com.cwm.studentmanagement.service.StudentService;
 
@@ -27,16 +26,13 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/students")
 public class StudentController {
-
-    private final ModelMapperConfig modelMapperConfig;
 	
 	private static final Logger log = LoggerFactory.getLogger(StudentController.class);
 	
 	private final StudentService studentService;
 	
-	public StudentController(StudentService studentService, ModelMapperConfig modelMapperConfig) {
+	public StudentController(StudentService studentService) {
 		this.studentService = studentService;
-		this.modelMapperConfig = modelMapperConfig;
 	}
 	
 	@GetMapping("/new")
@@ -49,17 +45,30 @@ public class StudentController {
 	
 	@GetMapping("/list")
 	public String listStudent(@RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "3") int size,
+			@RequestParam(defaultValue = "10") int size,
+			@RequestParam(defaultValue = "") String keyword,
+			@RequestParam(defaultValue = "active") String status,
 			Model model,
 			@RequestParam(value="message", required = false) String message) 
 	{
-		log.info("Get /list - showing list student page");
+		log.info("GET /students/list - page: {}, size: {}, keyword: {}, status: {}", page, size, keyword, status);
 		
-		Page<StudentDTO> students = studentService.getStudents(page, size);
+		int safePage = Math.max(page, 0);
+		int safeSize = Math.min(Math.max(size, 1), 50);
+		String normalizedStatus = normalizeStatus(status);
+		Page<StudentDTO> students = studentService.getStudents(safePage, safeSize, keyword, normalizedStatus);
 		model.addAttribute("students", students);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("status", normalizedStatus);
 		model.addAttribute("message", message);
 		
 		return "students";
+	}
+
+	private String normalizeStatus(String status) {
+		if ("inactive".equalsIgnoreCase(status)) return "inactive";
+		if ("all".equalsIgnoreCase(status)) return "all";
+		return "active";
 	}
 	
 	@PostMapping("/save")
@@ -137,6 +146,21 @@ public class StudentController {
 		return "redirect:/students/list";
 		
 		
+	}
+
+	@PostMapping("/{id}/toggle-status")
+	public String toggleStudentStatus(@PathVariable Long id,
+			@RequestParam(defaultValue = "list") String source,
+			RedirectAttributes redirectAttributes) {
+
+		StudentDTO updated = studentService.toggleStudentStatus(id);
+		String stateLabel = updated.isActive() ? "activated" : "deactivated";
+		redirectAttributes.addFlashAttribute("message", "Student " + stateLabel + " successfully!");
+
+		if ("view".equalsIgnoreCase(source)) {
+			return "redirect:/students/" + id;
+		}
+		return "redirect:/students/list";
 	}
 	
 	

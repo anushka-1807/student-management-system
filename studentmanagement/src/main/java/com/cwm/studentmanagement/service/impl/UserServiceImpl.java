@@ -6,6 +6,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.cwm.studentmanagement.model.Role;
 import com.cwm.studentmanagement.model.Users;
 import com.cwm.studentmanagement.repository.UsersRepository;
 
@@ -17,7 +18,7 @@ import com.cwm.studentmanagement.repository.UsersRepository;
 @Service
 public class UserServiceImpl implements UserDetailsService {
 	
-	private UsersRepository usersRepository;
+	private final UsersRepository usersRepository;
 	
 	public UserServiceImpl(UsersRepository usersRepository) {
 		this.usersRepository = usersRepository;
@@ -26,10 +27,13 @@ public class UserServiceImpl implements UserDetailsService {
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 		Users users = usersRepository.findByUsername(username)
-		.orElseThrow(() -> new UsernameNotFoundException("Invalid username"));
-		
-		return User.withUsername(username)
+				.orElseThrow(() -> new UsernameNotFoundException("Invalid username"));
+
+		Role role = users.getRole() != null ? users.getRole() : Role.ADMIN;
+
+		return User.withUsername(users.getUsername())
 				.password(users.getPassword())
+				.roles(role.name())
 				.disabled(!users.isActive())
 				.build();
 	}
